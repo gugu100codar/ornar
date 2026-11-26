@@ -1,0 +1,18 @@
+<template id="fim-template">
+  <div data-composition-id="fim" data-width="1920" data-height="1080" data-duration="3">
+    <div class="fundo"></div>
+    <div class="bola"></div>
+    <div class="texto">e o Claude corrige</div>
+    <style>
+      [data-composition-id="fim"] .fundo { position:absolute; inset:0; background:#0f0f14; }
+      [data-composition-id="fim"] .bola { position:absolute; left:160px; top:640px; width:160px; height:160px; border-radius:50%; background:#b9a2f0; }
+      [data-composition-id="fim"] .texto { position:absolute; left:160px; top:360px; font-size:120px; color:#fff; text-transform:uppercase; letter-spacing:-2px; }
+    </style>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.from('[data-composition-id="fim"] .texto', { opacity: 0, duration: 0.5 }, 0.1)
+        .to('[data-composition-id="fim"] .bola', { x: 1400, duration: 2.4, ease: "power1.inOut" }, 0.3);
+      window.__timelines["fim"] = tl;
+    </script>
+  </div>
+</template>

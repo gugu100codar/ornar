@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ornar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --panel:#5a3dc9; --accent:#b9a2f0; --primary:#7c5cdb; --primary-h:#8d70e2;
+  --ink:#0f0f14; --s1:#1a1a24; --s2:#22222e; --line:#2c2c38;
+  --text:#f4f3f8; --dim:#8e8ca3; --mark:#ff3b30; --ok:#7ee0a8;
+  --display:"Archivo", "Arial Black", sans-serif; --ui:"Geist", -apple-system, system-ui, sans-serif; --mono:"Geist Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; background:var(--ink); color:var(--text); font:14px/1.45 var(--ui); display:grid; grid-template:auto 1fr / 248px minmax(0,1fr) 340px; height:100vh; overflow:hidden; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:disabled { opacity:.35; cursor:default; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- faixa da marca ---------- */
+header { grid-column:1 / -1; margin:8px 8px 0; padding:10px 10px 10px 20px; border-radius:22px; display:flex; align-items:center; gap:16px;
+  background-color:var(--panel);
+  background-image:linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size:28px 28px; }
+.logo { font:900 22px/1 var(--display); font-variation-settings:"wdth" 125; letter-spacing:-.02em; text-transform:uppercase; margin:0; }
+.logo span { color:var(--accent); }
+.path { font:12px var(--mono); color:rgba(255,255,255,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0; }
+.cta { display:flex; align-items:center; gap:10px; border:0; border-radius:999px; padding:10px 12px 10px 20px; background:var(--accent); color:var(--ink); font-weight:600;
+  box-shadow:0 10px 28px -12px rgba(15,15,20,.7); transition:transform .12s; white-space:nowrap; }
+.cta:not(:disabled):hover { transform:scale(1.03); }
+.cta b { font:900 13px/1 var(--display); font-variation-settings:"wdth" 125; text-transform:uppercase; letter-spacing:-.01em; }
+.cta .n { background:var(--ink); color:#fff; border-radius:999px; min-width:26px; height:26px; display:grid; place-items:center; font:500 12px var(--mono); padding:0 8px; }
+  background-image:linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%);
+  background-position:right 9px center, right 4px center; background-size:5px 5px; background-repeat:no-repeat; }
+kbd { font:500 10px var(--mono); border:1px solid currentColor; border-radius:6px; padding:1px 5px; opacity:.6; }
+
+/* ---------- colunas ---------- */
+aside, section { overflow:auto; padding:16px 12px; }
+.label { font:500 11px var(--mono); color:var(--dim); text-transform:lowercase; margin:0 6px 8px; display:flex; justify-content:space-between; }
+.src { display:block; width:100%; text-align:left; background:none; border:1px solid transparent; padding:9px 10px; border-radius:14px; }
+.src:hover { background:var(--s1); }
+.src.on { background:var(--s1); border-color:var(--line); }
+.src .nm { font-weight:600; font-size:13px; display:flex; gap:8px; align-items:center; }
+.src small { display:block; color:var(--dim); font:11px var(--mono); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tag { font:500 10px var(--mono); color:var(--accent); border:1px solid rgba(185,162,240,.35); border-radius:999px; padding:0 7px; }
+.badge { margin-left:auto; background:var(--primary); color:#fff; border-radius:999px; font:500 10px var(--mono); padding:1px 7px; }
+
+/* ---------- palco ---------- */
+main { display:flex; flex-direction:column; min-width:0; min-height:0; padding:12px 4px; gap:10px; }
+.stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; border-radius:24px; overflow:hidden; border:1px solid var(--line); }
+.frame { position:relative; max-width:100%; max-height:100%; }
+video { display:block; max-width:100%; max-height:calc(100vh - 250px); }
+hyperframes-player { display:block; }
+.frame [hidden] { display:none !important; }
+canvas#draw { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+
+.dock { background:var(--s1); border:1px solid var(--line); border-radius:22px; padding:10px; display:flex; flex-direction:column; gap:10px; }
+.row { display:flex; align-items:center; gap:8px; }
+.round { width:40px; height:40px; flex:none; border-radius:999px; border:0; background:var(--text); color:var(--ink); display:grid; place-items:center; font-size:14px; }
+.track { position:relative; flex:1; height:40px; display:flex; align-items:center; }
+input[type=range] { width:100%; accent-color:var(--accent); margin:0; }
+.ticks { position:absolute; left:0; right:0; top:3px; height:8px; pointer-events:none; }
+.ticks i { position:absolute; width:8px; height:8px; margin-left:-4px; border-radius:999px; background:var(--mark); pointer-events:auto; cursor:pointer; box-shadow:0 0 0 2px var(--s1); }
+.ticks i.done { background:var(--ok); }
+.time { font:500 12px var(--mono); color:var(--dim); white-space:nowrap; min-width:118px; text-align:right; }
+.time b { color:var(--text); font-weight:500; }
+
+.seg { display:flex; background:var(--s2); border-radius:999px; padding:3px; flex:none; }
+.seg button { border:0; background:none; border-radius:999px; padding:7px 12px; color:var(--dim); display:flex; gap:6px; align-items:center; font-size:13px; }
+.seg button.on { background:var(--text); color:var(--ink); font-weight:600; }
+.seg button.on kbd { opacity:.45; }
+.seg button:disabled { opacity:.3; }
+.seg button:not(.on):not(:disabled):hover { color:var(--text); }
+.seg.marks { gap:2px; }
+.compose { flex:1; display:flex; align-items:center; background:var(--s2); border:1px solid transparent; border-radius:999px; padding:3px 3px 3px 6px; min-width:0; }
+.compose:focus-within { border-color:var(--accent); }
+.where { font:500 11px var(--mono); color:var(--accent); background:rgba(185,162,240,.12); border-radius:999px; padding:5px 9px; white-space:nowrap; }
+#note { flex:1; min-width:0; background:none; border:0; color:var(--text); padding:8px 10px; font:inherit; }
+#note:focus { outline:none; }
+#note::placeholder { color:var(--dim); }
+#save { border:0; border-radius:999px; background:var(--primary); color:#fff; font-weight:600; padding:8px 16px; white-space:nowrap; }
+#save:hover { background:var(--primary-h); }
+.hint { color:var(--dim); font-size:12px; display:flex; gap:14px; flex-wrap:wrap; padding:0 6px; }
+.hint kbd { opacity:.8; margin-right:3px; }
+
+/* ---------- notas ---------- */
+.tabs { display:flex; background:var(--s1); border:1px solid var(--line); border-radius:999px; padding:3px; margin-bottom:12px; }
+.tabs button { flex:1; border:0; background:none; border-radius:999px; padding:7px 6px; color:var(--dim); font-size:13px; }
+.tabs button.on { background:var(--s2); color:var(--text); font-weight:600; }
+.tabs span { font:500 11px var(--mono); color:var(--accent); margin-left:3px; }
+#list { display:flex; flex-direction:column; gap:10px; }
+.card { background:var(--s1); border:1px solid var(--line); border-radius:20px; padding:8px; cursor:pointer; transition:border-color .12s; }
+.card:hover { border-color:rgba(185,162,240,.55); }
+.card.here { border-color:var(--accent); }
+.shot { position:relative; }
+.shot img { width:100%; border-radius:13px; display:block; }
+.num { position:absolute; top:7px; left:7px; background:var(--ink); color:#fff; border-radius:999px; font:500 11px var(--mono); padding:2px 8px; }
+.card .txt { padding:8px 6px 2px; font-size:13px; }
+.meta { display:flex; gap:8px; font:11px var(--mono); color:var(--dim); padding:4px 6px 0; }
+.fix { font-size:12px; color:var(--ok); padding:4px 6px 0; }
+.acts { display:flex; gap:6px; padding:8px 4px 2px; }
+.acts button { border:1px solid var(--line); background:var(--s2); border-radius:999px; font-size:12px; padding:5px 12px; }
+.acts button.yes { background:var(--accent); color:var(--ink); border-color:var(--accent); font-weight:600; }
+.acts button:hover { border-color:var(--accent); }
+.empty { color:var(--dim); font-size:13px; text-align:center; padding:36px 14px; border:1px dashed var(--line); border-radius:20px; }
+
+#toast { position:fixed; bottom:22px; left:50%; transform:translate(-50%, 8px); background:var(--accent); color:var(--ink); font-weight:600; padding:10px 18px; border-radius:999px; font-size:13px; opacity:0; transition:.18s; pointer-events:none; box-shadow:0 14px 34px -12px rgba(0,0,0,.7); }
+#toast.show { opacity:1; transform:translate(-50%, 0); }
+
+@media (max-width:1000px) {
+  body { grid-template:auto auto auto auto / 1fr; height:auto; overflow:auto; }
+  .path { display:none; }
+  video { max-height:60vh; }
+  .row.tools { flex-wrap:wrap; }
+  .compose { flex-basis:100%; }
+  .hint { display:none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="logo"><span>#</span>Ornar</h1>
+  <div class="path" id="root"></div>
+  <button class="cta" id="fix" disabled title="Copia a mensagem pra colar no chat do Claude (⌘ Enter)"><b>Mandar para o Claude</b><span class="n" id="fixn">0</span></button>
+</header>
+
+<aside>
+  <div class="label"><span>~/vídeos</span><span id="srcn"></span></div>
+  <div id="sources"></div>
+</aside>
+
+<main>
+  <div class="stage"><div class="frame" id="frame">
+    <video id="vid" playsinline preload="auto"></video>
+    <hyperframes-player id="hf" hidden muted disable-click-to-play></hyperframes-player>
+    <canvas id="draw"></canvas>
+  </div></div>
+
+  <div class="dock">
+    <div class="row">
+      <button class="round" id="play" title="Play (Espaço)">▶</button>
+      <div class="track"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Linha do tempo"><div class="ticks" id="ticks"></div></div>
+      <span class="time" id="time"><b>0:00.00</b> · q0</span>
+    </div>
+    <div class="row tools">
+      <div class="seg">
+        <button class="tool on" data-tool="pen" title="Caneta">✎ <kbd>P</kbd></button>
+        <button class="tool" data-tool="box" title="Caixa">▭ <kbd>B</kbd></button>
+        <button class="tool" data-tool="arrow" title="Seta">➜ <kbd>A</kbd></button>
+        <button class="tool" data-tool="erase" id="erase" title="Borracha: clique numa marca pra tirar só ela" disabled>⌫ <kbd>E</kbd></button>
+      </div>
+      <div class="seg marks">
+        <button id="undo" title="Desfazer (⌘Z)" disabled>↶</button>
+        <button id="clear" title="Limpar o desenho (Esc)" disabled>✕</button>
+      </div>
+      <label class="compose">
+        <span class="where" id="where">q0</span>
+        <input id="note" maxlength="2000" placeholder="O que está errado aqui?" autocomplete="off">
+        <button id="save" type="button">Salvar <kbd>↵</kbd></button>
+      </label>
+    </div>
+  </div>
+  <div class="hint">
+    <span><kbd>Espaço</kbd>play</span><span><kbd>← →</kbd>quadro</span><span><kbd>⇧ ← →</kbd>1 s</span>
+    <span><kbd>N</kbd>escrever</span><span><kbd>[ ]</kbd>nota anterior/próxima</span><span><kbd>E</kbd>borracha</span><span><kbd>⌘Z</kbd>desfazer</span><span><kbd>Esc</kbd>limpar</span>
+  </div>
+</main>
+
+<section>
+  <div class="tabs">
+    <button class="on" data-tab="aberta">Abertas<span id="c-aberta"></span></button>
+    <button data-tab="corrigida">Conferir<span id="c-corrigida"></span></button>
+    <button data-tab="aprovada">Aprovadas</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<div id="toast"></div>
+<script src="/hf/player.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+const vid = $("vid"), hf = $("hf"), cv = $("draw"), g = cv.getContext("2d");
+let srcInfo = {}, project, source = null, fps = 30, notes = [], notesStamp = -1, srcStamp = 0, tab = "aberta";
+let v = vid; // o elemento que está tocando agora: <video> ou o player de motion
+let tool = "pen", shapes = [], live = null;
+
+const api = async (url, body) => (await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {})).json();
+const clock = t => { const m = Math.floor(t / 60), s = (t - m * 60).toFixed(2).padStart(5, "0"); return `${m}:${s}`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); };
+const fileUrl = p => "/f/" + p.split("/").map(encodeURIComponent).join("/");
+
+// ---------- fontes ----------
+
+async function boot() {
+  project = await api("/api/project");
+  $("root").textContent = project.root;
+  document.title = "Ornar · " + project.name;
+  renderSources();
+  if (project.sources.length) pick(project.sources[0]);
+  else $("sources").innerHTML = `<div class="empty">Nenhum vídeo nesta pasta.</div>`;
+  pollNotes(); pollSource();
+}
+
+function renderSources() {
+  $("srcn").textContent = project.sources.length;
+  $("sources").innerHTML = project.sources.map((s, i) => {
+    const open = notes.filter(n => n.status === "aberta" && n.source.path === s.path).length;
+    return `<button class="src ${source && source.path === s.path ? "on" : ""}" data-i="${i}">
+      <span class="nm"><span class="tag">${s.kind}</span>${esc(s.path.split("/").pop())}${open ? `<span class="badge">${open}</span>` : ""}</span>
+      <small>${esc(s.path)}</small></button>`;
+  }).join("");
+  $("sources").querySelectorAll(".src").forEach(b => b.onclick = () => pick(project.sources[+b.dataset.i]));
+}
+
+async function pick(s, keepTime) {
+  source = s; renderSources();
+  const t = keepTime ?? 0;
+  const motion = s.kind === "motion";
+  v.pause?.();
+  v = motion ? hf : vid;
+  vid.hidden = motion; hf.hidden = !motion;
+  const url = fileUrl(s.path) + "?v=" + Date.now();
+  if (motion) {
+    api("/api/warm"); // já deixa o Chrome invisível pronto pra foto
+    hf.addEventListener("ready", () => { fitMedia(); hf.seek(Math.min(t, hf.duration || t)); onTime(); renderTicks(); }, { once: true });
+    hf.setAttribute("src", url);
+    vid.removeAttribute("src"); vid.load();
+  } else {
+    vid.addEventListener("loadedmetadata", () => { vid.currentTime = Math.min(t, vid.duration || t); fitMedia(); }, { once: true });
+    vid.src = url;
+    hf.removeAttribute("src");
+  }
+  const info = await api("/api/probe?src=" + encodeURIComponent(s.path));
+  srcInfo = info || {}; fps = info.fps || 30;
+  if (motion) fitMedia();
+  srcStamp = (await api("/api/stamp?src=" + encodeURIComponent(s.path))).stamp;
+  clearDrawing(); renderList();
+}
+
+// ---------- player ----------
+
+const frameNo = () => Math.round(v.currentTime * fps);
+const seekTo = t => { v.pause(); const x = Math.max(0, Math.min(v.duration || 0, t)); v === hf ? hf.seek(x) : (vid.currentTime = x); if (v === hf) onTime(); };
+const step = n => seekTo((frameNo() + n) / fps + 0.0001);
+
+$("play").onclick = () => v.paused ? v.play() : v.pause();
+// os dois elementos falam a mesma língua (play, pause, timeupdate); só o ativo conta
+for (const el of [vid, hf]) {
+  el.addEventListener("play", () => { if (el === v) { $("play").textContent = "❚❚"; clearDrawing(); } });
+  el.addEventListener("pause", () => { if (el === v) $("play").textContent = "▶"; });
+  el.addEventListener("timeupdate", () => { if (el === v) onTime(); });
+  el.addEventListener("durationchange", () => { if (el === v) renderTicks(); });
+}
+function onTime() {
+  $("time").innerHTML = `<b>${clock(v.currentTime)}</b> · q${frameNo()}`;
+  $("where").textContent = `${clock(v.currentTime)} · q${frameNo()}`;
+  if (v.duration) $("seek").value = Math.round(v.currentTime / v.duration * 1000);
+};
+$("seek").oninput = e => seekTo(e.target.value / 1000 * (v.duration || 0));
+
+// ---------- desenho ----------
+
+// motion: o player precisa de tamanho explícito, na proporção da composição
+function fitMedia() {
+  if (v === hf) {
+    const st = document.querySelector(".stage").getBoundingClientRect();
+    const ar = (srcInfo.w || 16) / (srcInfo.h || 9), maxH = Math.min(st.height, innerHeight - 250);
+    const w = Math.min(st.width, maxH * ar);
+    hf.style.width = Math.round(w) + "px"; hf.style.height = Math.round(w / ar) + "px";
+  }
+  fitCanvas();
+}
+function fitCanvas() { const r = v.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; paint(); }
+addEventListener("resize", fitMedia);
+
+document.querySelectorAll(".tool").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function setTool(t) {
+  if (t === "erase" && !shapes.length) return;
+  if (t !== "erase") lastDrawTool = t;
+  hover = -1; cv.style.cursor = t === "erase" ? "default" : "crosshair";
+  tool = t; document.querySelectorAll(".tool").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); }
+
+const norm = e => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+// ---- histórico: cada mudança do desenho guarda o estado anterior, e ⌘Z volta um passo ----
+let undoStack = [], hover = -1, lastDrawTool = "pen";
+function commit(next) { undoStack.push(shapes); if (undoStack.length > 100) undoStack.shift(); shapes = next; hover = -1; paint(); }
+function undo() { if (!undoStack.length) return; shapes = undoStack.pop(); hover = -1; paint(); }
+function clearMarks() { if (shapes.length) commit([]); }
+$("undo").onclick = undo;
+$("clear").onclick = clearMarks;
+
+// ---- borracha: acha a marca mais perto do ponteiro (em pixels de tela) ----
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function shapeAt(e) {
+  const r = cv.getBoundingClientRect(), P = ([x, y]) => [x * r.width, y * r.height];
+  const p = [e.clientX - r.left, e.clientY - r.top];
+  let best = -1, bestD = 14;
+  shapes.forEach((s, i) => {
+    let segs = [];
+    if (s.type === "pen") segs = s.pts.length > 1 ? s.pts.slice(1).map((q, j) => [s.pts[j], q]) : [[s.pts[0], s.pts[0]]];
+    if (s.type === "arrow") segs = [[s.a, s.b]];
+    if (s.type === "box") { const [x0, y0] = s.a, [x1, y1] = s.b; segs = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]]; }
+    for (const [a, b] of segs) { const d = segDist(p, P(a), P(b)); if (d < bestD) { bestD = d; best = i; } }
+  });
+  return best;
+}
+
+cv.onpointerdown = e => {
+  v.pause();
+  if (tool === "erase") {
+    const i = shapeAt(e);
+    if (i >= 0) { commit(shapes.filter((_, j) => j !== i)); if (!shapes.length) setTool(lastDrawTool); }
+    return;
+  }
+  cv.setPointerCapture(e.pointerId); const p = norm(e); live = tool === "pen" ? { type: "pen", pts: [p] } : { type: tool, a: p, b: p };
+};
+cv.onpointermove = e => {
+  if (tool === "erase") { const i = shapeAt(e); if (i !== hover) { hover = i; paint(); } cv.style.cursor = i >= 0 ? "pointer" : "default"; return; }
+  if (!live) return; const p = norm(e); live.type === "pen" ? live.pts.push(p) : (live.b = p); paint();
+};
+cv.onpointerleave = () => { if (hover >= 0) { hover = -1; paint(); } };
+cv.onpointerup = () => { if (live) { const s = live; live = null; commit([...shapes, s]); $("note").focus(); } };
+
+function drawShapes(ctx, W, H, list, lw, lit = -1) {
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const [i, s] of list.entries()) {
+    // a marca sob a borracha acende em lilás, mais grossa e tracejada
+    ctx.strokeStyle = i === lit ? "#b9a2f0" : "#ff3b30"; ctx.lineWidth = i === lit ? lw * 1.8 : lw; ctx.setLineDash(i === lit ? [lw * 3, lw * 2] : []);
+    ctx.beginPath();
+    if (s.type === "pen") s.pts.forEach(([x, y], i) => i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H));
+    if (s.type === "box") ctx.rect(Math.min(s.a[0], s.b[0]) * W, Math.min(s.a[1], s.b[1]) * H, Math.abs(s.b[0] - s.a[0]) * W, Math.abs(s.b[1] - s.a[1]) * H);
+    if (s.type === "arrow") {
+      const [x0, y0, x1, y1] = [s.a[0] * W, s.a[1] * H, s.b[0] * W, s.b[1] * H], a = Math.atan2(y1 - y0, x1 - x0), L = lw * 5;
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      for (const d of [2.6, -2.6]) { ctx.moveTo(x1, y1); ctx.lineTo(x1 + L * Math.cos(a + d), y1 + L * Math.sin(a + d)); }
+    }
+    ctx.stroke();
+  }
+}
+function paint() {
+  g.clearRect(0, 0, cv.width, cv.height);
+  drawShapes(g, cv.width, cv.height, live ? [...shapes, live] : shapes, 3 * devicePixelRatio, tool === "erase" ? hover : -1);
+  $("undo").disabled = !undoStack.length; $("clear").disabled = !shapes.length; $("erase").disabled = !shapes.length;
+  if (!shapes.length && tool === "erase") setTool(lastDrawTool);
+}
+// começa do zero (play, trocar de vídeo, nota salva): sem histórico pra desfazer
+function clearDrawing() { shapes = []; undoStack = []; live = null; hover = -1; paint(); }
+
+// ---------- foto do quadro (no navegador) ----------
+
+function bounds(list) {
+  const xs = [], ys = [];
+  for (const s of list) for (const [x, y] of s.type === "pen" ? s.pts : [s.a, s.b]) { xs.push(x); ys.push(y); }
+  return xs.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+}
+
+// a imagem crua do quadro: do próprio <video>, ou do servidor (motion, fotografado no tempo exato)
+async function frameImage(src, t) {
+  if (src.kind !== "motion") return vid.videoWidth ? vid : null;
+  const r = await fetch(`/api/frame?src=${encodeURIComponent(src.path)}&t=${t}`);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "sem foto");
+  const img = new Image(); img.src = URL.createObjectURL(await r.blob()); await img.decode();
+  return img;
+}
+
+function snapshot(img, shapes) {
+  const W = img.videoWidth || img.naturalWidth, H = img.videoHeight || img.naturalHeight;
+  if (!W) return {};
+  const raw = document.createElement("canvas"); raw.width = W; raw.height = H;
+  raw.getContext("2d").drawImage(img, 0, 0, W, H);
+  // quadro inteiro com o desenho, até 1600 px
+  const sc = Math.min(1, 1600 / Math.max(W, H)), full = document.createElement("canvas");
+  full.width = Math.round(W * sc); full.height = Math.round(H * sc);
+  const fc = full.getContext("2d"); fc.drawImage(raw, 0, 0, full.width, full.height);
+  drawShapes(fc, full.width, full.height, shapes, Math.max(3, full.width / 280));
+  const out = { full: full.toDataURL("image/jpeg", 0.88) };
+  // recorte limpo da área marcada
+  const bb = bounds(shapes);
+  if (bb) {
+    const pad = 0.07;
+    const x0 = Math.max(0, bb[0] - pad) * W, y0 = Math.max(0, bb[1] - pad) * H, x1 = Math.min(1, bb[2] + pad) * W, y1 = Math.min(1, bb[3] + pad) * H;
+    const c = document.createElement("canvas"); c.width = Math.max(1, x1 - x0); c.height = Math.max(1, y1 - y0);
+    c.getContext("2d").drawImage(raw, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    out.crop = c.toDataURL("image/jpeg", 0.92);
+  }
+  return out;
+}
+
+async function saveNote() {
+  const text = $("note").value.trim();
+  if (!source || (!text && !shapes.length)) return toast("Desenhe ou escreva algo primeiro.");
+  v.pause();
+  // guarda o momento e o desenho e já libera a tela; a foto termina em segundo plano
+  const src = { kind: source.kind, path: source.path }, t = v.currentTime, marks = shapes.slice();
+  const img = src.kind === "motion" ? null : await frameImage(src, t);
+  const shotNow = img ? snapshot(img, marks) : null;
+  $("note").value = ""; clearDrawing(); $("note").blur();
+  toast(src.kind === "motion" ? "Salvando…" : "Nota salva.");
+  let shot = shotNow || {};
+  if (!shotNow) try { shot = snapshot(await frameImage(src, t), marks); } catch (e) { toast("Nota salva sem foto: " + e.message); }
+  await api("/api/note", { source: src, t, fps, text, shapes: marks, ...shot });
+  if (src.kind === "motion") toast("Nota salva.");
+  await pollNotes(true);
+}
+$("save").onclick = saveNote;
+
+// ---------- notas ----------
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b)); renderList(); });
+
+function renderList() {
+  const count = st => notes.filter(n => n.status === st).length;
+  $("c-aberta").textContent = count("aberta") || ""; $("c-corrigida").textContent = count("corrigida") || "";
+  $("fix").disabled = !count("aberta");
+  $("fixn").textContent = count("aberta");
+  renderTicks(); if (project) renderSources();
+  const list = notes.filter(n => n.status === tab).sort((a, b) => a.source.path.localeCompare(b.source.path) || a.t - b.t);
+  if (!list.length) { $("list").innerHTML = `<div class="empty">${tab === "aberta" ? "Nenhuma nota aberta.<br>Pause, desenhe no quadro e escreva uma linha." : "Nada aqui."}</div>`; return; }
+  $("list").innerHTML = list.map(n => `<div class="card" data-id="${n.id}">
+      ${n.img ? `<div class="shot"><img src="/img/${n.img.split("/").pop()}" loading="lazy" alt=""><span class="num">#${String(n.id).padStart(2, "0")}</span></div>` : `<div class="meta"><b>#${n.id}</b></div>`}
+      <div class="txt">${esc(n.text || "(só o desenho)")}</div>
+      <div class="meta"><span>${clock(n.t)} · q${n.frame}</span><span>${esc(n.source.path.split("/").pop())}</span></div>
+      ${n.fix ? `<div class="fix">✓ ${esc(n.fix.text)}</div>` : ""}
+      <div class="acts">
+        ${n.status === "corrigida" ? `<button class="yes" data-act="aprovada">Aprovar</button><button data-act="aberta">Reabrir</button>` : ""}
+        ${n.status === "aberta" ? `<button data-act="remove">Apagar</button>` : ""}
+      </div></div>`).join("");
+  $("list").querySelectorAll(".card").forEach(c => {
+    const n = notes.find(x => x.id === +c.dataset.id);
+    c.onclick = async e => {
+      const act = e.target.dataset?.act;
+      if (act) { e.stopPropagation(); await api("/api/note/update", act === "remove" ? { id: n.id, remove: true } : { id: n.id, status: act }); return pollNotes(true); }
+      const s = project.sources.find(x => x.path === n.source.path);
+      if (s && s !== source) await pick(s, n.t); else seekTo(n.t);
+    };
+  });
+}
+
+// bolinhas das notas na linha do tempo: vermelha = aberta, verde = corrigida
+function renderTicks() {
+  if (!source || !v.duration) { $("ticks").innerHTML = ""; return; }
+  const mine = notes.filter(n => n.source.path === source.path && n.status !== "aprovada");
+  $("ticks").innerHTML = mine.map(n => `<i class="${n.status === "aberta" ? "" : "done"}" style="left:${(n.t / v.duration) * 100}%" data-t="${n.t}" title="#${n.id} ${esc(n.text)}"></i>`).join("");
+  $("ticks").querySelectorAll("i").forEach(i => i.onclick = () => seekTo(+i.dataset.t));
+}
+
+// [ e ] pulam entre as notas abertas deste vídeo
+function jumpNote(dir) {
+  const ts = notes.filter(n => source && n.source.path === source.path && n.status === "aberta").map(n => n.t).sort((a, b) => a - b);
+  const now = v.currentTime, eps = 0.5 / fps;
+  const t = dir > 0 ? ts.find(x => x > now + eps) : [...ts].reverse().find(x => x < now - eps);
+  if (t !== undefined) seekTo(t); else toast(dir > 0 ? "Última nota." : "Primeira nota.");
+}
+
+async function pollNotes(once) {
+  try {
+    const j = await api("/api/notes");
+    if (j.stamp !== notesStamp) {
+      const before = notes.filter(n => n.status === "corrigida").length;
+      notes = j.notes; notesStamp = j.stamp; renderList();
+      const after = notes.filter(n => n.status === "corrigida").length;
+      if (after > before && notesStamp !== -1) { toast(`O Claude corrigiu ${after - before} nota(s). Confira.`); setTab("corrigida"); }
+    }
+  } catch {}
+  if (!once) setTimeout(pollNotes, 2000);
+}
+
+// quando o arquivo do vídeo muda no disco, recarrega no mesmo ponto
+async function pollSource() {
+  try {
+    if (source) {
+      const { stamp } = await api("/api/stamp?src=" + encodeURIComponent(source.path));
+      if (stamp && srcStamp && stamp !== srcStamp) { const t = v.currentTime; srcStamp = stamp; await pick(source, t); toast("Vídeo atualizado."); }
+    }
+  } catch {}
+  setTimeout(pollSource, 1500);
+}
+
+// ---------- mandar para o Claude (pelo chat) ----------
+
+// Copia a mensagem que a skill /ornar reconhece; a correção acontece na conversa, à vista.
+$("fix").onclick = async () => {
+  const open = notes.filter(n => n.status === "aberta").length;
+  if (!open) return;
+  const msg = `Lê minhas notas do Ornar e corrige. ${open} nota${open > 1 ? "s" : ""} aberta${open > 1 ? "s" : ""} em ${project.root}`;
+  try { await navigator.clipboard.writeText(msg); }
+  catch { const t = document.createElement("textarea"); t.value = msg; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast("Copiado. Cole no chat do Claude.");
+};
+
+function setTab(t) { tab = t; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === t)); renderList(); }
+
+// ---------- teclado ----------
+
+$("note").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); saveNote(); } if (e.key === "Escape") $("note").blur(); };
+addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); if (!$("fix").disabled) $("fix").click(); return; }
+  if (e.target === $("note")) return;
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "n") { e.preventDefault(); v.pause(); $("note").focus(); return; }
+  if (e.key === "[") return jumpNote(-1);
+  if (e.key === "]") return jumpNote(1);
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? seekTo(v.currentTime - 1) : step(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? seekTo(v.currentTime + 1) : step(1); }
+  else if (e.key === "Escape") clearMarks();
+  else if (e.key === "e") setTool("erase");
+  else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); if (shapes.length) commit(shapes.slice(0, -1)); }
+  else if (e.key === "p") setTool("pen"); else if (e.key === "b") setTool("box"); else if (e.key === "a") setTool("arrow");
+});
+
+boot();
+</script>
+</body>
+</html>
