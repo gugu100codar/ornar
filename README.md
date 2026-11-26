@@ -4,7 +4,7 @@ Revisar vídeo com o Claude, apontando no quadro.
 
 Você assiste o vídeo, o corte ou o motion, pausa onde está errado, circula na tela e escreve uma linha. No fim, clica em **Mandar para o Claude** e cola a mensagem no chat do Claude Code. O Claude abre cada nota com a foto do quadro, corrige o arquivo e devolve a nota para você conferir.
 
-![A página do Ornar: vídeo no centro, lista de vídeos à esquerda e notas com foto à direita](docs/ornar.png)
+![O Ornar em uso: o motion toca, pausa em 0:02.20, a palavra "Ornra" é circulada e a nota "o nome tá escrito errado, é Ornar" aparece na lista](docs/ornar.gif)
 
 Tudo roda no seu computador. O Ornar abre uma página em `127.0.0.1`, que só a sua máquina acessa, e guarda as notas na própria pasta do vídeo. Não há conta nem servidor externo, e o único custo é o uso normal do seu Claude Code.
 
