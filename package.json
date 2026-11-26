@@ -4,6 +4,7 @@
   "description": "Assista o vídeo, aponte o que está errado no quadro, e o Claude corrige.",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=18"
   },
