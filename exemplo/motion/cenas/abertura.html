@@ -1,19 +1,43 @@
 <template id="abertura-template">
   <div data-composition-id="abertura" data-width="1920" data-height="1080" data-duration="3">
     <div class="fundo"></div>
-    <div class="titulo"><span>#</span>Ornra</div>
-    <div class="sub">aponte o erro no quadro</div>
+    <div class="brilho"></div>
+    <div class="selo">review · v0.1</div>
+    <div class="titulo"><span class="h">#</span><span class="w">Ornra</span></div>
+    <div class="linha"></div>
+    <div class="sub">aponte o erro no quadro.<br><b>o Claude corrige.</b></div>
+    <div class="quadro">
+      <div class="q q1"></div><div class="q q2"></div><div class="q q3"></div><div class="q q4"></div>
+    </div>
     <style>
-      [data-composition-id="abertura"] .fundo { position:absolute; inset:0; background-color:#5a3dc9;
-        background-image:linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size:56px 56px; }
-      [data-composition-id="abertura"] .titulo { position:absolute; left:160px; top:330px; font-size:220px; line-height:.84; color:#fff; text-transform:uppercase; letter-spacing:-4px; }
-      [data-composition-id="abertura"] .titulo span { color:#b9a2f0; }
-      [data-composition-id="abertura"] .sub { position:absolute; left:170px; top:600px; font-size:56px; color:#b9a2f0; }
+      [data-composition-id="abertura"] { font-family: "Helvetica Neue", Arial, sans-serif; color:#fff; }
+      [data-composition-id="abertura"] .fundo { position:absolute; inset:0; background:#0e0c17; }
+      [data-composition-id="abertura"] .brilho { position:absolute; width:1400px; height:1400px; left:-300px; top:-500px; border-radius:50%;
+        background:radial-gradient(circle, rgba(124,92,255,.55), rgba(124,92,255,0) 62%); }
+      [data-composition-id="abertura"] .selo { position:absolute; left:160px; top:200px; padding:12px 26px; border:2px solid rgba(255,255,255,.25);
+        border-radius:40px; font-size:28px; letter-spacing:4px; text-transform:uppercase; color:#cbbcff; }
+      [data-composition-id="abertura"] .titulo { position:absolute; left:150px; top:300px; font-size:240px; font-weight:900; letter-spacing:-8px; line-height:1; }
+      [data-composition-id="abertura"] .titulo .h { color:#8b6cff; margin-right:6px; }
+      [data-composition-id="abertura"] .linha { position:absolute; left:160px; top:590px; width:620px; height:8px; border-radius:4px; background:#8b6cff; transform-origin:left; }
+      [data-composition-id="abertura"] .sub { position:absolute; left:160px; top:650px; font-size:58px; line-height:1.25; color:#b8aed8; }
+      [data-composition-id="abertura"] .sub b { color:#fff; }
+      [data-composition-id="abertura"] .quadro { position:absolute; right:160px; top:260px; width:620px; height:560px; border-radius:36px;
+        background:#1a1729; border:2px solid rgba(255,255,255,.08); overflow:hidden; }
+      [data-composition-id="abertura"] .q { position:absolute; border-radius:18px; }
+      [data-composition-id="abertura"] .q1 { left:40px; top:40px; width:540px; height:300px; background:linear-gradient(135deg,#ff8a5c,#ff4f8b); }
+      [data-composition-id="abertura"] .q2 { left:40px; top:370px; width:320px; height:34px; background:#3a3552; }
+      [data-composition-id="abertura"] .q3 { left:40px; top:426px; width:220px; height:34px; background:#3a3552; }
+      [data-composition-id="abertura"] .q4 { left:420px; top:380px; width:160px; height:140px; background:#8b6cff; }
     </style>
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.from('[data-composition-id="abertura"] .titulo', { y: 80, opacity: 0, duration: 0.8, ease: "power3.out" }, 0.2)
-        .from('[data-composition-id="abertura"] .sub', { y: 40, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.7);
+      const s = x => '[data-composition-id="abertura"] ' + x;
+      tl.from(s(".brilho"), { opacity: 0, scale: .7, duration: 1.4, ease: "power2.out" }, 0)
+        .from(s(".selo"), { y: 30, opacity: 0, duration: .5, ease: "power3.out" }, .15)
+        .from(s(".titulo"), { y: 90, opacity: 0, duration: .8, ease: "power4.out" }, .25)
+        .from(s(".linha"), { scaleX: 0, duration: .7, ease: "power3.inOut" }, .6)
+        .from(s(".sub"), { y: 40, opacity: 0, duration: .6, ease: "power3.out" }, .8)
+        .from(s(".quadro"), { x: 120, opacity: 0, duration: .9, ease: "power3.out" }, .4);
       window.__timelines["abertura"] = tl;
     </script>
   </div>

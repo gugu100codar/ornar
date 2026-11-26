@@ -1,17 +1,29 @@
 <template id="fim-template">
   <div data-composition-id="fim" data-width="1920" data-height="1080" data-duration="3">
     <div class="fundo"></div>
-    <div class="bola"></div>
-    <div class="texto">e o Claude corrige</div>
+    <div class="passos">
+      <div class="p"><i>1</i>pause</div>
+      <div class="p"><i>2</i>circule</div>
+      <div class="p ok"><i>✓</i>o Claude corrige</div>
+    </div>
+    <div class="barra"><div class="cheio"></div></div>
     <style>
-      [data-composition-id="fim"] .fundo { position:absolute; inset:0; background:#0f0f14; }
-      [data-composition-id="fim"] .bola { position:absolute; left:160px; top:640px; width:160px; height:160px; border-radius:50%; background:#b9a2f0; }
-      [data-composition-id="fim"] .texto { position:absolute; left:160px; top:360px; font-size:120px; color:#fff; text-transform:uppercase; letter-spacing:-2px; }
+      [data-composition-id="fim"] { font-family: "Helvetica Neue", Arial, sans-serif; color:#fff; }
+      [data-composition-id="fim"] .fundo { position:absolute; inset:0; background:#0e0c17; }
+      [data-composition-id="fim"] .passos { position:absolute; left:160px; top:300px; }
+      [data-composition-id="fim"] .p { display:flex; align-items:center; gap:40px; font-size:110px; font-weight:900; letter-spacing:-3px; margin-bottom:30px; color:#b8aed8; }
+      [data-composition-id="fim"] .p i { font-style:normal; display:grid; place-items:center; width:110px; height:110px; border-radius:50%;
+        border:4px solid #8b6cff; color:#8b6cff; font-size:56px; letter-spacing:0; }
+      [data-composition-id="fim"] .p.ok { color:#fff; }
+      [data-composition-id="fim"] .p.ok i { background:#8b6cff; color:#fff; }
+      [data-composition-id="fim"] .barra { position:absolute; left:160px; right:160px; bottom:140px; height:10px; border-radius:5px; background:#2a2540; overflow:hidden; }
+      [data-composition-id="fim"] .cheio { width:100%; height:100%; background:#8b6cff; transform-origin:left; }
     </style>
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.from('[data-composition-id="fim"] .texto', { opacity: 0, duration: 0.5 }, 0.1)
-        .to('[data-composition-id="fim"] .bola', { x: 1400, duration: 2.4, ease: "power1.inOut" }, 0.3);
+      const s = x => '[data-composition-id="fim"] ' + x;
+      tl.from(s(".p"), { x: -80, opacity: 0, duration: .5, ease: "power3.out", stagger: .35 }, .1)
+        .from(s(".cheio"), { scaleX: 0, duration: 2.6, ease: "none" }, .2);
       window.__timelines["fim"] = tl;
     </script>
   </div>
